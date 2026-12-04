@@ -65,6 +65,12 @@ export function createInput(canvas) {
     wasPressed(code) {
       return edges.has(code);
     },
+    /** A press taken once: the edge is removed, so a frame's later fixed steps never see it again. */
+    takePressed(code) {
+      if (!edges.has(code)) return false;
+      edges.delete(code);
+      return true;
+    },
     /** Thrust as -1..1 on each axis, the way the ship reads it. */
     thrust() {
       let x = 0;

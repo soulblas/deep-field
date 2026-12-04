@@ -243,7 +243,7 @@ export function createRenderer(canvas) {
 
   function siteStatus(site) {
     if (site.swallowed) return { label: 'TAKEN BY THE STORM', colour: PALETTE.hazardDim };
-    if (site.surveyed) return { label: 'SURVEYED', colour: PALETTE.amber };
+    if (site.surveyed) return { label: site.yield ? `SURVEYED · +${site.yield} LUMEN` : 'SURVEYED', colour: PALETTE.amber };
     return { label: 'UNSCANNED', colour: PALETTE.muted };
   }
 
@@ -449,8 +449,8 @@ export function createRenderer(canvas) {
     ctx.restore();
 
     const status = siteStatus(site);
-    text(ctx, site.name.toUpperCase(), point.x, point.y + r + 30, 12, site.swallowed ? PALETTE.muted : PALETTE.text, 'center', 1.5);
-    text(ctx, status.label, point.x, point.y + r + 46, 10, status.colour, 'center', 1.2);
+    text(ctx, site.name.toUpperCase(), point.x, point.y + r + 30, 13, site.swallowed ? PALETTE.muted : PALETTE.text, 'center', 1.5);
+    text(ctx, status.label, point.x, point.y + r + 47, 11, status.colour, 'center', 1.2);
   }
 
   function drawBeacons(ctx, state, cam, time) {
@@ -603,22 +603,22 @@ export function createRenderer(canvas) {
 
   function drawHud(ctx, state, time) {
     panel(ctx, 24, 20, 316, 108);
-    text(ctx, 'FUEL', 44, 50, 11, PALETTE.hud, 'left', 2);
+    text(ctx, 'FUEL', 44, 50, 12, PALETTE.hud, 'left', 2);
     bar(ctx, 108, 45, 150, 10, state.fuel / ECONOMY.fuelMax, state.fuel < 22 ? PALETTE.hazard : PALETTE.amber, 'rgba(255,179,71,0.18)');
-    text(ctx, `${Math.ceil(state.fuel)}`, 318, 50, 13, state.fuel < 22 ? PALETTE.hazard : PALETTE.text, 'right');
+    text(ctx, `${Math.ceil(state.fuel)}`, 318, 50, 15, state.fuel < 22 ? PALETTE.hazard : PALETTE.text, 'right');
 
-    text(ctx, 'HULL', 44, 76, 11, PALETTE.hud, 'left', 2);
+    text(ctx, 'HULL', 44, 76, 12, PALETTE.hud, 'left', 2);
     bar(ctx, 108, 71, 150, 10, state.hull / ECONOMY.hullMax, state.hull < 30 ? PALETTE.hazard : PALETTE.hull, 'rgba(142,240,193,0.18)');
-    text(ctx, `${Math.ceil(state.hull)}`, 318, 76, 13, state.hull < 30 ? PALETTE.hazard : PALETTE.text, 'right');
+    text(ctx, `${Math.ceil(state.hull)}`, 318, 76, 15, state.hull < 30 ? PALETTE.hazard : PALETTE.text, 'right');
 
-    text(ctx, 'LUMEN', 44, 105, 11, PALETTE.hud, 'left', 2);
-    text(ctx, `${state.lumen}`, 108, 105, 22, PALETTE.amber, 'left', 0, 600);
+    text(ctx, 'LUMEN', 44, 105, 12, PALETTE.hud, 'left', 2);
+    text(ctx, `${state.lumen}`, 108, 105, 24, PALETTE.amber, 'left', 0, 600);
     const dayWidth = 86;
     ctx.fillStyle = 'rgba(99,226,255,0.08)';
     ctx.fillRect(340 - dayWidth - 20, 90, dayWidth, 26);
     ctx.strokeStyle = 'rgba(99,226,255,0.3)';
     ctx.strokeRect(340 - dayWidth - 20, 90, dayWidth, 26);
-    text(ctx, `DAY ${state.day}`, 340 - 20 - dayWidth / 2, 104, 13, PALETTE.text, 'center', 1.5);
+    text(ctx, `DAY ${state.day}`, 340 - 20 - dayWidth / 2, 104, 14, PALETTE.text, 'center', 1.5);
 
     // Sites surveyed, and the storm's next ring.
     const boxW = 232;
@@ -637,7 +637,7 @@ export function createRenderer(canvas) {
     const height = 148;
     const y = VIEW.height - 24 - height;
     panel(ctx, x, y, width, height);
-    text(ctx, 'SURVEY LOG', x + 18, y + 20, 10, PALETTE.hud, 'left', 2.4);
+    text(ctx, 'SURVEY LOG', x + 18, y + 20, 11, PALETTE.hud, 'left', 2.4);
     text(ctx, `${state.day} days out · ${state.surveyed} of ${state.total} sites`, x + width - 18, y + 20, 10, PALETTE.muted, 'right', 1);
 
     const lines = state.log.slice(-5);
@@ -647,11 +647,11 @@ export function createRenderer(canvas) {
       const entry = lines[index];
       const newest = index === lines.length - 1;
       const prefix = `Day ${entry.day} — `;
-      ctx.font = `${newest ? 500 : 400} 14px ${FONT}`;
+      ctx.font = `${newest ? 600 : 400} 15px ${FONT}`;
       const prefixWidth = ctx.measureText(prefix).width;
       const colour = entry.tone === 'good' ? PALETTE.amber : entry.tone === 'hazard' ? PALETTE.hazard : PALETTE.text;
-      text(ctx, prefix, x + 18, lineY, 14, 'rgba(125,136,171,0.85)', 'left', 0);
-      text(ctx, entry.text, x + 18 + prefixWidth, lineY, 14, newest ? colour : `${colour}cc`, 'left', 0);
+      text(ctx, prefix, x + 18, lineY, 15, 'rgba(125,136,171,0.85)', 'left', 0);
+      text(ctx, entry.text, x + 18 + prefixWidth, lineY, 15, newest ? colour : `${colour}cc`, 'left', 0);
       lineY += lineHeight;
     }
     const captains = state.log.length === 0 ? 'nothing yet — the reach is waiting.' : '';
@@ -702,6 +702,18 @@ export function createRenderer(canvas) {
     drawRelay(ctx, state, cam, time);
     drawBeam(ctx, state, aim.x, aim.y, time);
     drawShip(ctx, state, time);
+    // A vignette: the dark at the edge of the chart, and the storm's colour on the far rim.
+    const vignette = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.42, VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.95);
+    vignette.addColorStop(0, 'rgba(4,7,18,0)');
+    vignette.addColorStop(1, 'rgba(4,7,18,0.55)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    const rim = ctx.createLinearGradient(VIEW.width, 0, VIEW.width * 0.62, 0);
+    rim.addColorStop(0, 'rgba(255,95,109,0.10)');
+    rim.addColorStop(1, 'rgba(255,95,109,0)');
+    ctx.fillStyle = rim;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+
     drawHud(ctx, state, time);
     drawLog(ctx, state);
     drawPrompt(ctx, state, aim, time);

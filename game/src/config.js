@@ -29,7 +29,7 @@ export const PALETTE = {
   muted: '#7d88ab',
   relay: '#a9dcff',
   beam: '#7ff0ff',
-  panel: 'rgba(8,13,30,0.84)',
+  panel: 'rgba(11,18,40,0.9)',
   panelEdge: 'rgba(99,226,255,0.28)',
 };
 

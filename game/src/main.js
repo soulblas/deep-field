@@ -35,6 +35,7 @@ let paused = false;
 let time = 0;
 let aim = { x: VIEW.width / 2, y: VIEW.height / 2 };
 let best = readBest();
+let showControls = true;
 
 function readBest() {
   try {
@@ -88,7 +89,7 @@ function finishRun() {
 
 function handlePlayKeys() {
   const state = world.state;
-  if (input.wasPressed('KeyD') && state.dockPrompt) {
+  if (input.takePressed('KeyD') && state.dockPrompt) {
     const events = world.dock();
     if (events & EVENT_END) {
       finishRun();
@@ -99,7 +100,7 @@ function handlePlayKeys() {
     }
     return;
   }
-  if (input.wasPressed('KeyQ')) {
+  if (input.takePressed('KeyQ')) {
     world.dropBeacon();
     audio.blip(880);
   }
@@ -107,17 +108,17 @@ function handlePlayKeys() {
 
 function handleRelayKeys() {
   const state = world.state;
-  if (input.wasPressed('Digit1') || input.wasPressed('Numpad1')) {
+  if (input.takePressed('Digit1') || input.takePressed('Numpad1')) {
     if (world.buyFuel() === 0) audio.blip(440);
     else audio.blip(220);
     announce(`Fuel ${Math.ceil(state.fuel)}. Lumen ${state.lumen}.`);
   }
-  if (input.wasPressed('Digit2') || input.wasPressed('Numpad2')) {
+  if (input.takePressed('Digit2') || input.takePressed('Numpad2')) {
     if (world.buyHull() === 0) audio.blip(440);
     else audio.blip(220);
     announce(`Hull ${Math.ceil(state.hull)}. Lumen ${state.lumen}.`);
   }
-  if (input.wasPressed('Escape') || input.wasPressed('KeyD')) {
+  if (input.takePressed('Escape') || input.takePressed('KeyD')) {
     world.undock();
     screen = SCREEN_PLAY;
     audio.blip(620);
@@ -129,7 +130,8 @@ function update(dt) {
   const state = world.state;
 
   if (screen === SCREEN_TITLE) {
-    if (input.wasPressed('Enter') || input.wasPressed('Space')) {
+    if (input.takePressed('KeyH')) showControls = !showControls;
+    if (input.takePressed('Enter') || input.takePressed('Space')) {
       startRun(fixedSeed ?? Math.floor(Math.random() * 4294967296));
     }
     return;
@@ -178,7 +180,7 @@ function update(dt) {
 
   if (screen === SCREEN_END) {
     audio.thrust(0);
-    if (input.wasPressed('KeyR')) newReach();
+    if (input.takePressed('KeyR')) newReach();
   }
 }
 
@@ -186,7 +188,7 @@ function draw() {
   const state = world.state;
   if (screen === SCREEN_TITLE) {
     renderer.drawTitleBackdrop(state, time);
-    drawTitle(ctx, state, time);
+    drawTitle(ctx, state, time, showControls);
     return;
   }
   if (screen === SCREEN_PLAY) {
@@ -208,16 +210,16 @@ function draw() {
 }
 
 function handleGlobalKeys() {
-  if (input.wasPressed('KeyM')) {
+  if (input.takePressed('KeyM')) {
     const muted = audio.toggleMute();
     announce(muted ? 'Sound muted.' : 'Sound on.');
   }
-  if (screen === SCREEN_PLAY && input.wasPressed('KeyP')) {
+  if (screen === SCREEN_PLAY && input.takePressed('KeyP')) {
     paused = !paused;
     audio.thrust(0);
     announce(paused ? 'Paused. Press P to resume.' : 'Resumed.');
   }
-  if (paused && input.wasPressed('Escape')) {
+  if (paused && input.takePressed('Escape')) {
     paused = false;
     announce('Resumed.');
   }

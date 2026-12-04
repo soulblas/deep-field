@@ -125,7 +125,7 @@ function drawHeroShip(ctx, x, y, angle, time, scale) {
   ctx.restore();
 }
 
-export function drawTitle(ctx, state, time) {
+export function drawTitle(ctx, state, time, showControls) {
   // The card's own sky, darker than the chart's, with the storm's glow at the right edge.
   const glow = ctx.createRadialGradient(VIEW.width * 0.86, VIEW.height * 0.35, 80, VIEW.width * 0.86, VIEW.height * 0.35, 620);
   glow.addColorStop(0, 'rgba(255,95,109,0.10)');
@@ -160,18 +160,22 @@ export function drawTitle(ctx, state, time) {
   text(ctx, `${state.hull}`, 322, 378, 13, PALETTE.text, 'right', 0);
 
   // The controls card: every key, in two columns, under a heading that says what they fly.
-  panel(ctx, 88, 412, 560, 178);
-  text(ctx, 'FLIGHT', 106, 434, 10, PALETTE.hud, 'left', 2.4);
-  text(ctx, 'THE REACH', 378, 434, 10, PALETTE.hud, 'left', 2.4);
-  const left = CONTROLS.slice(0, 4);
-  const right = CONTROLS.slice(4);
-  for (let index = 0; index < left.length; index += 1) {
-    text(ctx, left[index][0], 106, 460 + index * 30, 13, PALETTE.amber, 'left', 0.6);
-    text(ctx, left[index][1], 106, 476 + index * 30, 11, PALETTE.muted, 'left', 0.4);
-  }
-  for (let index = 0; index < right.length; index += 1) {
-    text(ctx, right[index][0], 378, 460 + index * 30, 13, PALETTE.amber, 'left', 0.6);
-    text(ctx, right[index][1], 378, 476 + index * 30, 11, PALETTE.muted, 'left', 0.4);
+  if (showControls !== false) {
+    panel(ctx, 88, 412, 560, 178);
+    text(ctx, 'FLIGHT', 106, 434, 10, PALETTE.hud, 'left', 2.4);
+    text(ctx, 'THE REACH', 378, 434, 10, PALETTE.hud, 'left', 2.4);
+    const left = CONTROLS.slice(0, 4);
+    const right = CONTROLS.slice(4);
+    for (let index = 0; index < left.length; index += 1) {
+      text(ctx, left[index][0], 106, 460 + index * 30, 13, PALETTE.amber, 'left', 0.6);
+      text(ctx, left[index][1], 106, 476 + index * 30, 11, PALETTE.muted, 'left', 0.4);
+    }
+    for (let index = 0; index < right.length; index += 1) {
+      text(ctx, right[index][0], 378, 460 + index * 30, 13, PALETTE.amber, 'left', 0.6);
+      text(ctx, right[index][1], 378, 476 + index * 30, 11, PALETTE.muted, 'left', 0.4);
+    }
+  } else {
+    text(ctx, '[H] CONTROLS', 88, 452, 12, PALETTE.hud, 'left', 2);
   }
 
   const pulse = 0.55 + 0.45 * Math.sin(time * 2.6);

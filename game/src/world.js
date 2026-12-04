@@ -89,11 +89,11 @@ export function createWorld() {
         if (clear && Math.hypot(x - relays.x, y - relays.y) > 300) break;
       }
       const kind = kinds[index % kinds.length];
-      const radius = kind.id === 'banded' ? range(random, 44, 58)
-        : kind.id === 'ringed' ? range(random, 30, 40)
-          : kind.id === 'anomaly' ? range(random, 22, 30)
-            : kind.id === 'hulk' ? range(random, 24, 34)
-              : range(random, 16, 26);
+      const radius = kind.id === 'banded' ? range(random, 58, 76)
+        : kind.id === 'ringed' ? range(random, 40, 52)
+          : kind.id === 'anomaly' ? range(random, 28, 38)
+            : kind.id === 'hulk' ? range(random, 32, 44)
+              : range(random, 22, 34);
       const site = {
         id: index,
         name: names[index % names.length],
@@ -190,6 +190,7 @@ export function createWorld() {
   function resolveSurvey(result) {
     const site = result.site;
     site.surveyed = true;
+    site.yield = result.lumen;
     state.surveyed += 1;
     state.lumen += result.lumen;
     let text = `surveyed ${site.name}: +${result.lumen} lumen`;
